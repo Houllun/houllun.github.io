@@ -124,9 +124,6 @@ a{color:inherit}
 }
 .icon-btn:hover{background:var(--accent-soft);color:var(--ink)}
 .icon-btn svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.theme-btn .icon-sun{display:none}
-:root[data-theme="dark"] .theme-btn .icon-sun{display:block}
-:root[data-theme="dark"] .theme-btn .icon-moon{display:none}
 .menu-btn{display:none}
 .menu-btn .icon-close{display:none}
 .menu-btn[aria-expanded="true"] .icon-menu{display:none}
@@ -219,7 +216,12 @@ h1{
   padding:0 var(--gutter) calc(20px + env(safe-area-inset-bottom));
   font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-35);
 }
-.foot a{text-decoration:none;transition:color .2s ease}
+.foot a,.foot .linkbtn{text-decoration:none;transition:color .2s ease}
+.foot .linkbtn{
+  background:none;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;
+  color:inherit;cursor:pointer;
+}
+.foot .linkbtn:hover{color:var(--ink-70)}
 .foot a:hover{color:var(--ink-70)}
 
 /* ---------- 响应式 ---------- */
@@ -242,8 +244,7 @@ h1{
     gap:10px 6px;max-width:280px;margin-left:auto;margin-right:auto;
   }
   .links a{font-size:15px;letter-spacing:.1em;padding:8px 0}
-  .foot{justify-content:center}
-  .foot span:last-child{display:none}
+  .foot{justify-content:center;flex-wrap:wrap;gap:6px 14px}
   .bg img{object-position:56% 40%}
 }
 @media (prefers-reduced-motion: reduce){
@@ -281,10 +282,6 @@ h1{
     </nav>
 
     <div class="nav-tools">
-      <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="切换深浅色" title="切换深浅色">
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
-      </button>
       <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">
         <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
         <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -327,7 +324,7 @@ h1{
 
 <footer class="foot">
   <span>© 2026 侯仑</span>
-  <span><a href="mailto:js7379@qq.com">邮件</a> · <a href="https://houllun.github.io/qihui/feed.xml">RSS</a></span>
+  <span class="foot-tools"><button class="linkbtn" id="theme-btn" type="button" aria-label="切换深浅色">深色</button> · <a href="mailto:js7379@qq.com">邮件</a> · <a href="https://houllun.github.io/qihui/feed.xml">RSS</a></span>
 </footer>
 
 <script>
@@ -341,12 +338,19 @@ h1{
     root.setAttribute("data-theme", dark ? "dark" : "light");
     if (meta) meta.setAttribute("content", dark ? "#0f0f10" : "#f6f4ef");
   }
-  btn.addEventListener("click", function () {
+  function label(mode) {
+    if (!btn) return;
+    btn.textContent = mode === "dark" ? "浅色" : "深色";
+    btn.setAttribute("aria-label", mode === "dark" ? "切换到浅色" : "切换到深色");
+  }
+  if (btn) btn.addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     apply(next);
+    label(next);
     try { localStorage.setItem("yx-theme", next); } catch (e) {}
   });
   apply(root.getAttribute("data-theme") || "light");
+  label(root.getAttribute("data-theme") || "light");
 })();
 
 /* 地点 · 天气 · 本地时间：与博客同一套接口和排版 */
