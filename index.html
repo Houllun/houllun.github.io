@@ -52,7 +52,7 @@
   --sheet:rgba(14,14,17,.90);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{
   margin:0;min-height:100vh;overflow-x:hidden;
   background:var(--paper);color:var(--ink);
@@ -173,7 +173,7 @@ a{color:inherit}
 }
 .core{position:relative;text-align:center;max-width:660px;width:100%;isolation:isolate}
 .core::before{
-  content:"";position:absolute;inset:-14% -12%;z-index:-1;pointer-events:none;
+  content:"";position:absolute;inset:-14% -6%;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,rgba(246,244,239,.55),rgba(246,244,239,.18) 55%,rgba(246,244,239,0) 78%);
   filter:blur(24px);
 }
@@ -229,10 +229,10 @@ h1{
   .nav-links{gap:18px}
 }
 @media (max-width:860px){
-  .nav-links{display:none}
+  .nav-links{display:flex;margin-left:auto}
   .nav-now{display:none}
+  .nav-tools{margin-left:10px}
   .menu-btn{display:inline-flex}
-  .nav-tools{margin-left:auto}
 }
 @media (max-width:560px){
   :root{--gutter:20px}
@@ -293,9 +293,6 @@ h1{
   <a href="https://houllun.github.io/qihui/archive/">文章<span>archive</span></a>
   <a href="https://houllun.github.io/qihui/photos/">影像<span>photos</span></a>
   <a href="https://houllun.github.io/qihui/game/">游戏<span>game</span></a>
-  <a href="https://houllun.github.io/qihui/balcony/">阳台<span>balcony</span></a>
-  <a href="https://houllun.github.io/qihui/lab/">折腾<span>lab</span></a>
-  <a href="https://houllun.github.io/qihui/about/">关于<span>about</span></a>
   <div class="drawer-foot">
     <span data-clock>--</span>
     <a href="mailto:js7379@qq.com">邮件</a>
