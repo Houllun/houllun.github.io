@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>期会</title>
+<meta name="description" content="期会：侯仑的文章、照片与记录。">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="assets/img/bg.jpg" fetchpriority="high">
+<meta name="theme-color" id="tc" content="#f6f4ef">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("yx-theme"); } catch (e) {}
+  var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var m = document.getElementById("tc");
+  if (m) m.setAttribute("content", dark ? "#0f0f10" : "#f6f4ef");
+})();
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#15151a;
+  --accent:#9c3f28;
+  --veil:rgba(250,248,244,.14);
+  --hair:rgba(21,21,26,.10);
+  /* 顶栏玻璃只在滚动后出现，静止时完全透明 */
+  --bar:rgba(250,249,245,.16);
+  --bar-line:rgba(21,21,26,.08);
+  --blur:4px;
+  --sat:1.08;
+  --pg:#e9e6df;
+  --sheet:rgba(250,249,245,.86);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#f6f3ec;
+  --accent:#e79a7d;
+  --veil:rgba(10,10,13,.30);
+  --hair:rgba(246,243,236,.12);
+  --bar:rgba(12,12,15,.30);
+  --bar-line:rgba(246,243,236,.10);
+  --blur:9px;
+  --sat:.92;
+  --pg:#0a0a0c;
+  --sheet:rgba(14,14,17,.88);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;overflow-x:hidden;
+  background:var(--pg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  display:flex;flex-direction:column;
+}
+
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:paint}
+.bg img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 42%;
+  display:block;
+}
+.bg::after{
+  content:"";position:absolute;inset:0;
+  background:var(--veil);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter:blur(var(--blur)) saturate(var(--sat));
+}
+.bg::before{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.04;mix-blend-mode:multiply;
+}
+:root[data-theme="dark"] .bg::before{opacity:.06;mix-blend-mode:screen}
+:root[data-theme="dark"] .bg img{filter:brightness(.46) saturate(.86) contrast(1.02)}
+
+/* ---------- 顶栏：静止全透明，滚动后才有玻璃 ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:30;
+  display:flex;align-items:center;gap:24px;
+  height:calc(58px + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) clamp(20px,4vw,44px) 0;
+  background:transparent;
+  border-bottom:1px solid transparent;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  transition:background .35s ease,border-color .35s ease,-webkit-backdrop-filter .35s ease,backdrop-filter .35s ease;
+}
+.topbar.is-stuck{
+  background:var(--bar);
+  border-bottom-color:var(--bar-line);
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);
+  backdrop-filter:blur(22px) saturate(1.3);
+}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;flex:none;text-shadow:0 1px 8px rgba(255,255,255,.5)}
+:root[data-theme="dark"] .brand{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.brand img{width:24px;height:24px;display:block;filter:drop-shadow(0 1px 2px rgba(255,255,255,.5))}
+.brand span{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",SimSun,Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.2em;text-indent:.2em}
+.topnav{display:flex;align-items:center;gap:28px;margin-left:auto;font-size:13.5px;letter-spacing:.06em}
+.topnav a{position:relative;color:var(--ink);opacity:.85;text-decoration:none;padding:4px 0;transition:opacity .2s ease;text-shadow:0 1px 8px rgba(255,255,255,.5)}
+:root[data-theme="dark"] .topnav a{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.topnav a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:left;transition:transform .25s cubic-bezier(.2,.8,.3,1);
+}
+.topnav a:hover{opacity:1}
+.topnav a:hover::after{transform:scaleX(1)}
+.topnav a:focus-visible{outline:1px solid var(--accent);outline-offset:4px;border-radius:2px}
+
+/* 主题 / 菜单按钮共用 */
+.icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;padding:0;flex:none;
+  border:0;border-radius:50%;background:transparent;
+  color:var(--ink);opacity:.55;cursor:pointer;
+  transition:opacity .2s ease,transform .3s cubic-bezier(.2,.8,.3,1);
+}
+.icon-btn:hover{opacity:.95}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.icon-btn svg{width:17px;height:17px;display:block}
+.theme{margin-left:26px}
+.theme .ic-sun{display:none}
+:root[data-theme="dark"] .theme .ic-sun{display:block}
+:root[data-theme="dark"] .theme .ic-moon{display:none}
+
+.menu-btn{display:none;margin-left:4px}
+.menu-btn .ic-close{display:none}
+.menu-btn[aria-expanded="true"] .ic-menu{display:none}
+.menu-btn[aria-expanded="true"] .ic-close{display:block}
+
+.clock{
+  margin-left:20px;display:flex;align-items:baseline;gap:8px;
+  font-size:11.5px;letter-spacing:.08em;color:var(--ink);opacity:.5;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  text-shadow:0 1px 8px rgba(255,255,255,.45);
+}
+:root[data-theme="dark"] .clock{text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.clock b{font-weight:500;opacity:.95;font-size:12.5px}
+
+/* ---------- 移动抽屉 ---------- */
+.scrim{
+  position:fixed;inset:0;z-index:28;background:rgba(10,10,13,.22);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease;
+}
+.scrim.is-open{opacity:1;visibility:visible}
+
+.drawer{
+  position:fixed;z-index:29;top:calc(58px + env(safe-area-inset-top));left:0;right:0;
+  max-height:calc(100vh - 58px - env(safe-area-inset-top));overflow-y:auto;
+  padding:8px clamp(20px,5vw,28px) 20px;
+  background:var(--sheet);
+  -webkit-backdrop-filter:blur(26px) saturate(1.4);
+  backdrop-filter:blur(26px) saturate(1.4);
+  border-bottom:1px solid var(--bar-line);
+  box-shadow:0 24px 60px -34px rgba(20,18,16,.55);
+  transform:translateY(-10px);opacity:0;visibility:hidden;
+  transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .28s ease,visibility .28s ease;
+}
+.drawer.is-open{transform:none;opacity:1;visibility:visible}
+.drawer a{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 2px;border-bottom:1px solid var(--hair);
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
+  font-size:19px;letter-spacing:.1em;color:var(--ink);text-decoration:none;
+}
+.drawer > a:last-of-type{border-bottom:0}
+.drawer a span{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:11px;letter-spacing:.12em;opacity:.35}
+.drawer a:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.drawer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:11.5px;letter-spacing:.1em;color:var(--ink);opacity:.5}
+.drawer-foot a{padding:0;border:0;font-family:inherit;font-size:inherit;letter-spacing:inherit;text-decoration:none;display:inline}
+
+/* ---------- 主区 ---------- */
+.stage{
+  position:relative;z-index:1;flex:1;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(58px + env(safe-area-inset-top) + clamp(28px,8vh,88px)) clamp(20px,5vw,44px) clamp(28px,7vh,72px);
+}
+.core{position:relative;text-align:center;max-width:640px;width:100%;isolation:isolate}
+.core::before{
+  content:"";position:absolute;inset:-14% -12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(252,250,246,.58),rgba(252,250,246,.22) 52%,rgba(252,250,246,0) 76%);
+  filter:blur(30px);
+}
+:root[data-theme="dark"] .core::before{
+  background:radial-gradient(closest-side,rgba(10,10,13,.66),rgba(10,10,13,.28) 52%,rgba(10,10,13,0) 76%);
+}
+
+.mark{display:block;width:92px;height:92px;margin:0 auto;transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+.mark:hover{transform:translateY(-2px)}
+.mark img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 8px rgba(40,30,30,.14))}
+
+h1{
+  margin:26px 0 0;
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",SimSun,Georgia,serif;
+  font-size:clamp(30px,5vw,40px);font-weight:600;line-height:1.18;
+  letter-spacing:.3em;text-indent:.3em;color:var(--ink);
+  text-shadow:0 1px 12px rgba(255,255,255,.55);
+}
+:root[data-theme="dark"] h1{text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.motto{margin:15px 0 0;font-size:13px;letter-spacing:.2em;color:var(--ink);opacity:.72}
+
+.links{
+  margin:clamp(34px,5.6vh,54px) 0 0;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:clamp(16px,3vw,38px) clamp(20px,3.4vw,42px);
+}
+.links a{
+  position:relative;display:inline-block;
+  font-size:15px;letter-spacing:.14em;color:var(--ink);text-decoration:none;
+  padding:6px 2px;transition:color .2s ease;
+  text-shadow:0 1px 10px rgba(255,255,255,.6);
+}
+:root[data-theme="dark"] .links a{text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:center;
+  transition:transform .28s cubic-bezier(.2,.8,.3,1);
+}
+.links a:hover{color:var(--accent)}
+.links a:hover::after{transform:scaleX(1)}
+.links a:focus-visible{outline:1px solid var(--accent);outline-offset:6px;border-radius:2px}
+
+.foot{
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 clamp(20px,4vw,44px) calc(clamp(18px,3vh,28px) + env(safe-area-inset-bottom));
+  font-size:11px;letter-spacing:.1em;color:var(--ink);opacity:.55;
+}
+.foot a{color:inherit;text-decoration:none;transition:opacity .2s ease}
+.foot a:hover{opacity:.75}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:860px){
+  .topnav{display:none}
+  .menu-btn{display:inline-flex}
+  .theme{margin-left:auto}
+  .clock{margin-left:14px}
+  .clock [data-date]{display:none}
+}
+@media (max-width:640px){
+  .clock{display:none}
+}
+@media (max-width:430px){
+  /* 窄屏上英文小注会和中文挤在一起，直接去掉 */
+  .drawer a span{display:none}
+}
+@media (max-width:560px){
+  .mark{width:78px;height:78px}
+  h1{letter-spacing:.24em;text-indent:.24em}
+  .motto{font-size:12px;letter-spacing:.16em}
+  /* 三列网格，不再挤成一条被裁掉 */
+  .links{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px 8px;margin:clamp(26px,4vh,36px) auto 0;max-width:296px;
+  }
+  .links a{font-size:14px;letter-spacing:.1em;padding:8px 0}
+  .foot{justify-content:center;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .foot span{display:none}
+  .bg img{object-position:56% 40%}
+}
+@media (prefers-reduced-motion: reduce){
+  .mark,.links a,.links a::after,.topnav a,.topnav a::after,.foot a,.icon-btn,.topbar,.drawer,.scrim{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <img src="assets/img/bg.jpg" alt="" width="2423" height="1730" fetchpriority="high" decoding="async">
+</div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="https://houllun.github.io/qihui/">
+    <img src="assets/logo.svg" alt="" width="24" height="24">
+    <span>期会</span>
+  </a>
+
+  <nav class="topnav" aria-label="主导航">
+    <a href="https://houllun.github.io/qihui/archive/">文章</a>
+    <a href="https://houllun.github.io/qihui/photos/">影像</a>
+    <a href="https://houllun.github.io/qihui/game/">游戏</a>
+    <a href="https://houllun.github.io/qihui/lab/">折腾</a>
+    <a href="https://houllun.github.io/qihui/about/">关于</a>
+  </nav>
+
+  <button class="icon-btn theme" id="theme-btn" type="button" aria-label="切换到深色">
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+  </button>
+
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">
+    <svg class="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+
+  <div class="clock" aria-hidden="true">
+    <span data-date>—</span>
+    <b data-time>--:--</b>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="移动端导航" aria-hidden="true">
+  <a href="https://houllun.github.io/qihui/archive/">文章<span>archive</span></a>
+  <a href="https://houllun.github.io/qihui/photos/">影像<span>photos</span></a>
+  <a href="https://houllun.github.io/qihui/game/">游戏<span>game</span></a>
+  <a href="https://houllun.github.io/qihui/balcony/">阳台<span>balcony</span></a>
+  <a href="https://houllun.github.io/qihui/lab/">折腾<span>lab</span></a>
+  <a href="https://houllun.github.io/qihui/about/">关于<span>about</span></a>
+  <div class="drawer-foot">
+    <span data-clock>--</span>
+    <a href="mailto:js7379@qq.com">邮件</a>
+  </div>
+</nav>
+
+<main class="stage">
+  <div class="core">
+    <a class="mark" href="https://houllun.github.io/qihui/" aria-label="期会">
+      <img src="assets/logo.svg" alt="期会" width="92" height="92">
+    </a>
+    <h1>期会</h1>
+    <p class="motto">结庐在人境，而无车马喧</p>
+    <nav class="links" aria-label="站点分区">
+      <a href="https://houllun.github.io/qihui/archive/">文章</a>
+      <a href="https://houllun.github.io/qihui/photos/">影像</a>
+      <a href="https://houllun.github.io/qihui/game/">游戏</a>
+      <a href="https://houllun.github.io/qihui/balcony/">阳台</a>
+      <a href="https://houllun.github.io/qihui/lab/">折腾</a>
+      <a href="https://houllun.github.io/qihui/about/">关于</a>
+    </nav>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>© 2026 侯仑</span>
+  <span><a href="mailto:js7379@qq.com">邮件</a> · <a href="https://houllun.github.io/qihui/feed.xml">RSS</a></span>
+</footer>
+
+<script>
+/* 主题 */
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-btn");
+  var meta = document.getElementById("tc");
+  function apply(mode) {
+    var dark = mode === "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    if (meta) meta.setAttribute("content", dark ? "#0f0f10" : "#f6f4ef");
+    if (btn) {
+      btn.setAttribute("aria-label", dark ? "切换到浅色" : "切换到深色");
+      btn.setAttribute("title", dark ? "切换到浅色" : "切换到深色");
+    }
+  }
+  apply(root.getAttribute("data-theme") || "light");
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      apply(next);
+      try { localStorage.setItem("yx-theme", next); } catch (e) {}
+    });
+  }
+})();
+
+/* 时间：顶栏显示日期+时间，抽屉底部一行 */
+(function () {
+  var t = document.querySelector("[data-time]");
+  var d = document.querySelector("[data-date]");
+  var c = document.querySelector("[data-clock]");
+  if (!t && !c) return;
+  var WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function tick() {
+    var now = new Date();
+    var hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var md = (now.getMonth() + 1) + " 月 " + now.getDate() + " 日 " + WEEK[now.getDay()];
+    if (t) t.textContent = hm;
+    if (d) d.textContent = md;
+    if (c) c.textContent = md + " · " + hm;
+  }
+  tick();
+  setInterval(tick, 15000);
+})();
+
+/* 顶栏：静止时全透明，一滚动才浮出玻璃 */
+(function () {
+  var bar = document.getElementById("topbar");
+  if (!bar) return;
+  var ticking = false;
+  function sync() {
+    ticking = false;
+    bar.classList.toggle("is-stuck", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+  }, { passive: true });
+  sync();
+})();
+
+/* 移动抽屉 */
+(function () {
+  var btn = document.getElementById("menu-btn");
+  var drawer = document.getElementById("drawer");
+  var scrim = document.getElementById("scrim");
+  if (!btn || !drawer || !scrim) return;
+  var open = false;
+
+  function setOpen(next) {
+    open = next;
+    btn.setAttribute("aria-expanded", next ? "true" : "false");
+    btn.setAttribute("aria-label", next ? "关闭菜单" : "打开菜单");
+    drawer.classList.toggle("is-open", next);
+    drawer.setAttribute("aria-hidden", next ? "false" : "true");
+    scrim.hidden = !next;
+    scrim.classList.toggle("is-open", next);
+    document.body.style.overflow = next ? "hidden" : "";
+    if (next) {
+      var first = drawer.querySelector("a");
+      if (first) first.focus({ preventScroll: true });
+    } else {
+      btn.focus({ preventScroll: true });
+    }
+  }
+
+  btn.addEventListener("click", function () { setOpen(!open); });
+  scrim.addEventListener("click", function () { setOpen(false); });
+  drawer.addEventListener("click", function (e) {
+    if (e.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && open) setOpen(false);
+  });
+  /* 拉宽到桌面时自动收起，避免抽屉卡在打开状态 */
+  var mq = window.matchMedia("(min-width: 861px)");
+  (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function (ev) {
+    if (ev.matches && open) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>
