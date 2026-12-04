@@ -31,7 +31,7 @@
   --accent:#a8452c;
   --accent-soft:rgba(168,69,44,.10);
   --nav-glass:rgba(246,244,239,.78);
-  --veil:rgba(246,244,239,.10);
+  --veil:rgba(246,244,239,.24);
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
   --sans:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
   --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
@@ -50,7 +50,7 @@
   --accent:#e0785c;
   --accent-soft:rgba(224,120,92,.12);
   --nav-glass:rgba(15,15,16,.74);
-  --veil:rgba(10,10,13,.30);
+  --veil:rgba(10,10,13,.42);
   --sheet:rgba(14,14,17,.90);
 }
 *{box-sizing:border-box}
@@ -70,7 +70,7 @@ a{color:inherit}
 .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
 .bg::after{
   content:"";position:absolute;inset:0;background:var(--veil);
-  -webkit-backdrop-filter:blur(3px) saturate(1.04);backdrop-filter:blur(3px) saturate(1.04);
+  -webkit-backdrop-filter:blur(5px) saturate(1.02);backdrop-filter:blur(5px) saturate(1.02);
 }
 :root[data-theme="dark"] .bg img{filter:brightness(.46) saturate(.86) contrast(1.02)}
 
@@ -82,10 +82,16 @@ a{color:inherit}
   background:var(--nav-glass);
   -webkit-backdrop-filter:saturate(180%) blur(18px);
   backdrop-filter:saturate(180%) blur(18px);
-  border-bottom:1px solid transparent;
-  transition:border-color .3s ease,background .3s ease;
+  border-bottom:0;
+  transition:background .3s ease;
 }
-.nav.is-stuck{border-bottom-color:var(--line)}
+/* 玻璃下沿不再切一刀，用一段渐变化进照片 */
+.nav::after{
+  content:"";position:absolute;left:0;right:0;top:100%;height:22px;pointer-events:none;
+  background:linear-gradient(to bottom,var(--nav-glass),rgba(246,244,239,0));
+}
+:root[data-theme="dark"] .nav::after{background:linear-gradient(to bottom,var(--nav-glass),rgba(15,15,16,0))}
+.nav.is-stuck{background:var(--nav-glass)}
 .nav-inner{
   height:100%;padding:0 var(--gutter);
   display:flex;align-items:center;gap:32px;
@@ -194,7 +200,7 @@ h1{
 :root[data-theme="dark"] h1{text-shadow:0 1px 16px rgba(6,6,8,.6)}
 .motto{
   margin:14px 0 0;font-family:var(--serif);
-  font-size:13px;letter-spacing:.18em;color:rgba(27,26,23,.7);
+  font-size:13px;letter-spacing:.18em;color:rgba(27,26,23,.78);
 }
 :root[data-theme="dark"] .motto{color:var(--ink-50)}
 .links{
@@ -283,9 +289,6 @@ h1{
     </nav>
 
     <div class="nav-tools">
-      <a class="icon-btn" href="https://houllun.github.io/qihui/archive/" aria-label="去文章页搜索" title="去文章页搜索">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2L21 21"/></svg>
-      </a>
       <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="切换深浅色" title="切换深浅色">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>
